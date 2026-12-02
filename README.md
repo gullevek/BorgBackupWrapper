@@ -202,9 +202,83 @@ to `true`
 
 ### Config variables
 
+| Variable | Default | Description |
+| - | - | - |
+| ACL_DUMP_ENABLED | true | set to `false` to turn off the ACL dump |
+| ACL_DUMP_FOLDER_BASE | /backup/ | base folder in which the ACL dump folder `borg.backup.file.acl` is created |
+
 `ACL_DUMP_FOLDER_BASE` is the location where the ACL backup folder is created, this folder is added to the files backup. In this folder there is a file for each folder/file location in the includes file that lists all the ACL settings. Note that excluded files are not removed from the ACL dump.
 
 Default location is `/backup/borg.backup.file.acl/<folder>.<hash>.acl.dump`
+
+The base folder must be an absolute path, must not contain `.` or `..` and must not be `/` or a system folder (eg `/etc`, `/usr`, `/var`, `/System`, ...). The `borg.backup.file.acl` sub folder is removed and created new on each run, it must not exist as a file or as a symbolic link.
+
+### ACL dump
+
+Before the backup the ACL data of all included folders and files is dumped into the ACL dump folder. Globs in the include file are expanded. The dump folder is added to the backup and removed after the backup has finished.
+
+- Linux: `getfacl -R -p` (POSIX ACL), if `getfacl` is not installed no ACL dump is made
+- macOS: `ls -le` per file (NFSv4 style ACL), only files with an ACL are written, inherited entries are skipped
+
+The dump files are named after the include entry: `/` and other special characters become `_`, `*` becomes `STAR` and a short hash of the original entry is added. Each dump file contains `# file: /absolute/path` header lines, so it is always clear which file an ACL belongs to.
+
+Note that borg itself also stores ACLs and restores them on `borg extract` (as root, on a file system with ACL support). The ACL dump is for restoring ACLs on existing files without a full extract or for manual checks.
+
+Linux and macOS ACLs are not compatible. A dump from one system can not be restored on the other.
+
+### ACL restore
+
+Find the backup archive and extract the ACL dump folder into a temporary folder. The leading `/` is not stored in the archive path.
+
+```sh
+export BORG_BASE_DIR="/usr/local/scripts/borg/";
+borg list <repository>
+mkdir -p /tmp/acl.restore && cd /tmp/acl.restore
+borg extract <repository>::<archive> backup/borg.backup.file.acl
+ls backup/borg.backup.file.acl/
+```
+
+#### Linux restore
+
+Must be run as root to set ACLs (and owner/group) on all files. The paths in the dump are absolute.
+
+```sh
+# test only, show what would be changed
+setfacl --test --restore=backup/borg.backup.file.acl/<folder>.<hash>.acl.dump
+# restore one include entry
+setfacl --restore=backup/borg.backup.file.acl/<folder>.<hash>.acl.dump
+# restore all
+for f in backup/borg.backup.file.acl/*.acl.dump; do setfacl --restore="${f}"; done
+```
+
+Files that no longer exist are reported and skipped.
+
+#### macOS restore
+
+There is no `setfacl` on macOS. The ACL entries in the dump are in the `chmod +a` format and are set per file with `chmod -E` (this replaces the existing ACL of the file).
+
+```sh
+# set ACL for one file
+printf '%s\n' "user:clemens allow read,write" | chmod -E "/path/to/file"
+```
+
+Restore a complete dump file:
+
+```sh
+acl_restore_darwin() {
+	local line f="" acl="";
+	while IFS= read -r line; do
+		case "${line}" in
+			"# file: "*) f="${line#\# file: }"; acl="";;
+			"") [ -n "${f}" ] && [ -n "${acl}" ] && printf '%s' "${acl}" | chmod -E "${f}"; f="";;
+			*) acl="${acl}${line}"$'\n';;
+		esac;
+	done < "$1";
+}
+acl_restore_darwin backup/borg.backup.file.acl/<folder>.<hash>.acl.dump
+```
+
+To remove all ACLs from a file before the restore use `chmod -N <file>`.
 
 ### Control files
 

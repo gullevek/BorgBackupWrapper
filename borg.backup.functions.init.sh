@@ -89,6 +89,8 @@ _BORG_RELOCATED_REPO_ACCESS_IS_OK="yes";
 # modules
 FILE_REPOSITORY_COMPATIBLE="false";
 ACL_DUMP_FOLDER_BASE="";
+# file module: dump ACL data, set to false in borg.backup.file.settings to turn off
+ACL_DUMP_ENABLED="true";
 # other variables
 TARGET_SERVER="";
 REGEX="";

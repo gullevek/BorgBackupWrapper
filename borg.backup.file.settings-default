@@ -8,5 +8,9 @@
 # Location for the ACL backup, this file will be added to all backups
 #ACL_DUMP_FOLDER_BASE="/backup/"
 
+# dump ACL data of all included files/folders (default: true)
+# set to false to turn off the ACL dump
+#ACL_DUMP_ENABLED="false"
+
 # override settings in borg.backup.settings with SUB_ prefix
 # valid for BACKUP_FILE, BACKUP_SET, COMPRESSION*, KEEP_*
