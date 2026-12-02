@@ -11,6 +11,7 @@ fi;
 set -ETu #-e -o pipefail
 trap _catch ERR
 trap _cleanup SIGINT SIGTERM
+shopt -s extglob
 
 _cleanup() {
 	# script cleanup here
@@ -32,7 +33,7 @@ function version {
 }
 
 # version for all general files
-VERSION="4.10.1";
+VERSION="4.11.0";
 
 # borg version and borg comamnd
 BORG_VERSION="";
@@ -87,6 +88,7 @@ _BORG_RELOCATED_REPO_ACCESS_IS_OK="yes";
 # if set to false (future) it will add -file to the repository name like for other
 # modules
 FILE_REPOSITORY_COMPATIBLE="false";
+ACL_DUMP_FOLDER_BASE="";
 # other variables
 TARGET_SERVER="";
 REGEX="";

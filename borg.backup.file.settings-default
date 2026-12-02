@@ -5,5 +5,8 @@
 # set to true to use old setting without -file in backup name
 #FILE_REPOSITORY_COMPATIBLE="true"
 
+# Location for the ACL backup, this file will be added to all backups
+#ACL_DUMP_FOLDER_BASE="/backup/"
+
 # override settings in borg.backup.settings with SUB_ prefix
 # valid for BACKUP_FILE, BACKUP_SET, COMPRESSION*, KEEP_*
