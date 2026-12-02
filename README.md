@@ -202,6 +202,10 @@ to `true`
 
 ### Config variables
 
+`ACL_DUMP_FOLDER_BASE` is the location where the ACL backup folder is created, this folder is added to the files backup. In this folder there is a file for each folder/file location in the includes file that lists all the ACL settings. Note that excluded files are not removed from the ACL dump.
+
+Default location is `/backup/borg.backup.file.acl/<folder>.<hash>.acl.dump`
+
 ### Control files
 
 ```sh
