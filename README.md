@@ -207,6 +207,12 @@ to `true`
 | ACL_DUMP_ENABLED | true | set to `false` to turn off the ACL dump |
 | ACL_DUMP_FOLDER_BASE | /backup/ | base folder in which the ACL dump folder `borg.backup.file.acl` is created |
 
+`ACL_DUMP_ENABLED` turns the ACL dump on or off. If not set the ACL dump is enabled. Set to `false` (or `no`, `off`, `0`, case insensitive) in `borg.backup.file.settings` to turn it off. If turned off no ACL dump folder is checked or created and no ACL data is added to the backup.
+
+```sh
+ACL_DUMP_ENABLED="false"
+```
+
 `ACL_DUMP_FOLDER_BASE` is the location where the ACL backup folder is created, this folder is added to the files backup. In this folder there is a file for each folder/file location in the includes file that lists all the ACL settings. Note that excluded files are not removed from the ACL dump.
 
 Default location is `/backup/borg.backup.file.acl/<folder>.<hash>.acl.dump`
@@ -217,8 +223,8 @@ The base folder must be an absolute path, must not contain `.` or `..` and must 
 
 Before the backup the ACL data of all included folders and files is dumped into the ACL dump folder. Globs in the include file are expanded. The dump folder is added to the backup and removed after the backup has finished.
 
-- Linux: `getfacl -R -p` (POSIX ACL), if `getfacl` is not installed no ACL dump is made
-- macOS: `ls -le` per file (NFSv4 style ACL), only files with an ACL are written, inherited entries are skipped
+* Linux: `getfacl -R -p` (POSIX ACL), if `getfacl` is not installed no ACL dump is made
+* macOS: `ls -le` per file (NFSv4 style ACL), only files with an ACL are written, inherited entries are skipped
 
 The dump files are named after the include entry: `/` and other special characters become `_`, `*` becomes `STAR` and a short hash of the original entry is added. Each dump file contains `# file: /absolute/path` header lines, so it is always clear which file an ACL belongs to.
 
