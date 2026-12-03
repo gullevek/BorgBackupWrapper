@@ -7,7 +7,7 @@
 
 # set last edit date + time
 MODULE="file";
-MODULE_VERSION="1.3.0";
+MODULE_VERSION="1.3.1";
 
 DIR="${BASH_SOURCE%/*}"
 if [[ ! -d "$DIR" ]]; then DIR="$PWD"; fi
@@ -338,6 +338,7 @@ if [ $FOLDER_OK -eq 1 ]; then
 			else
 				# start with an empty dump file
 				: > "${ACL_DUMP_FILE}";
+				echo "[#] Getting ACL for folder '${folder}' into '${ACL_DUMP_FILE}'";
 				"${GETACL_COMMAND[@]}" >> "${ACL_DUMP_FILE}" 2>/dev/null || echo "[!] Failed to get ACL for folder '${folder}'";
 			fi;
 		done;
